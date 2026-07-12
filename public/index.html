@@ -555,9 +555,12 @@ tr.issue-row:hover td{background:var(--accent-light);}
 
 <!-- EDIT ISSUE MODAL -->
 <div class="overlay" id="editOverlay" onclick="bgClose(event,'editOverlay')">
-  <div class="modal">
+  <div class="modal" style="width:700px;">
     <button class="modal-close" onclick="closeEdit()">✕</button>
-    <div class="modal-header"><h2>Edit Issue</h2></div>
+    <div class="modal-header">
+      <h2>Edit Issue</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:4px;">All changes are recorded in the update log</p>
+    </div>
     <input type="hidden" id="e_id"/>
     <div class="form-grid">
       <div><label class="f-label">Client Name</label><input class="f-input" id="e_client"/></div>
@@ -576,7 +579,8 @@ tr.issue-row:hover td{background:var(--accent-light);}
       <div></div>
       <div class="full"><label class="f-label">Remarks / Notes</label><textarea class="f-textarea" id="e_remark"></textarea></div>
       <div class="full">
-        <label class="img-upload-area" id="e_drop" ondragover="imgDragOver(event,'e_drop')" ondragleave="imgDragLeave('e_drop')" ondrop="imgDrop(event,'e_previews','e_imgs')">
+        <label class="f-label">Attach Images</label>
+        <div class="img-upload-area" id="e_drop" ondragover="imgDragOver(event,'e_drop')" ondragleave="imgDragLeave('e_drop')" ondrop="imgDrop(event,'e_previews','e_imgs')">
           <input type="file" accept="image/*" multiple onchange="imgSelected(this,'e_previews','e_imgs')"/>
           <div class="img-upload-icon">🖼</div>
           <div class="img-upload-text"><strong>Click or drag</strong> to add more images</div>
@@ -585,7 +589,22 @@ tr.issue-row:hover td{background:var(--accent-light);}
         <input type="hidden" id="e_imgs" value="[]"/>
       </div>
     </div>
-    <div class="modal-actions"><button class="btn-ghost" onclick="closeEdit()">Cancel</button><button class="btn-primary" onclick="updateIssue()">Update Issue</button></div>
+
+    <!-- UPDATE LOG — inside modal, always visible -->
+    <div style="margin-top:22px;border-top:1px solid var(--border);padding-top:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);">📋 Update Log</span>
+        <span id="e_log_count" style="font-size:11px;color:var(--muted2);font-family:var(--mono);"></span>
+      </div>
+      <div id="e_update_log" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;">
+        <div style="font-size:12px;color:var(--muted2);font-style:italic;padding:8px 0;">No updates recorded yet.</div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" onclick="closeEdit()">Cancel</button>
+      <button class="btn-primary" onclick="updateIssue()">Update Issue</button>
+    </div>
   </div>
 </div>
 
@@ -924,7 +943,17 @@ function pdfTable(title,rows,filename){const {jsPDF}=window.jspdf;const doc=new 
 function viewIssue(id){
   const i=issues.find(x=>x.id===id);if(!i)return;
   const imgs=i.images&&i.images.length?`<div class="field-block"><div class="section-label">Attached Images (${i.images.length})</div><div class="view-images">${i.images.map(src=>`<div class="view-img-wrap" onclick="openLightbox('${src}')"><img src="${src}"/></div>`).join('')}</div></div>`:'';
-  document.getElementById('viewContent').innerHTML=`<div class="modal-header"><h2>${esc(i.title)}</h2><div class="modal-meta">${badge(i.status)}<span class="client-pill">${esc(i.client)}</span><span style="color:var(--muted);font-size:12px;font-family:var(--mono)">#${i.id}</span></div></div><div class="field-block"><div class="section-label">Description</div><div class="section-value">${esc(i.desc||'No description.')}</div></div><div class="info-grid"><div><div class="section-label">Reported By</div><div class="section-value" style="font-weight:600">${esc(i.reporter)}</div></div><div><div class="section-label">Reported Date</div><div class="section-value">${fmtDate(i.date)}</div></div><div><div class="section-label">Resolved / Closed Date</div><div class="section-value">${i.resolved_date?fmtDate(i.resolved_date):'<span style="color:var(--muted2)">Not resolved yet</span>'}</div></div></div><div class="field-block"><div class="section-label">Remarks &amp; Resolution Notes</div><div class="remark-box">${esc(i.remark||'No remarks added yet.')}</div></div>${imgs}<div class="modal-actions"><button class="btn-del" onclick="deleteIssue(${i.id})">🗑 Delete</button><button class="btn-ghost" onclick="openEditModal(${i.id});closeView()">✏ Edit</button></div>`;
+  const logHtml=(i.updateLog&&i.updateLog.length)?[...i.updateLog].reverse().map((l,idx)=>`
+    <div style="background:${idx===0?'var(--accent-light)':'var(--bg)'};border:1px solid ${idx===0?'rgba(107,138,255,.25)':'var(--border)'};border-radius:8px;padding:10px 12px;margin-bottom:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;">
+        <span style="font-size:11px;font-weight:700;color:${idx===0?'var(--accent)':'var(--muted)'};font-family:var(--mono);">${l.date}</span>
+        ${l.updatedBy?`<span style="font-size:11px;color:var(--muted);">by ${esc(l.updatedBy)}</span>`:''}
+      </div>
+      <div style="font-size:12px;color:var(--text2);">${esc(l.note)}</div>
+      ${l.statusChange?`<div style="margin-top:3px;font-size:11px;color:var(--muted);">Status changed: <strong>${esc(l.statusChange)}</strong></div>`:''}
+    </div>`).join(''):'<div style="font-size:12px;color:var(--muted2);font-style:italic;padding:4px 0;">No updates recorded yet.</div>';
+
+  document.getElementById('viewContent').innerHTML=`<div class="modal-header"><h2>${esc(i.title)}</h2><div class="modal-meta">${badge(i.status)}<span class="client-pill">${esc(i.client)}</span><span style="color:var(--muted);font-size:12px;font-family:var(--mono)">#${i.id}</span></div></div><div class="field-block"><div class="section-label">Description</div><div class="section-value">${esc(i.desc||'No description.')}</div></div><div class="info-grid"><div><div class="section-label">Reported By</div><div class="section-value" style="font-weight:600">${esc(i.reporter)}</div></div><div><div class="section-label">Reported Date</div><div class="section-value">${fmtDate(i.date)}</div></div><div><div class="section-label">Resolved / Closed Date</div><div class="section-value">${i.resolved_date?fmtDate(i.resolved_date):'<span style="color:var(--muted2)">Not resolved yet</span>'}</div></div></div><div class="field-block"><div class="section-label">Remarks &amp; Resolution Notes</div><div class="remark-box">${esc(i.remark||'No remarks added yet.')}</div></div>${imgs}<div class="field-block"><div class="section-label" style="margin-bottom:10px;">📋 Update Log ${i.updateLog&&i.updateLog.length?`<span style="font-size:10px;font-weight:600;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:6px;">${i.updateLog.length}</span>`:''}</div><div style="max-height:200px;overflow-y:auto;">${logHtml}</div></div><div class="modal-actions"><button class="btn-del" onclick="deleteIssue(${i.id})">🗑 Delete</button><button class="btn-ghost" onclick="openEditModal(${i.id});closeView()">✏ Edit</button></div>`;
   document.getElementById('viewOverlay').classList.add('open');
 }
 function closeView(){document.getElementById('viewOverlay').classList.remove('open');}
@@ -951,6 +980,28 @@ async function saveIssue(){
   document.getElementById('f_imgs').value='[]';document.getElementById('f_previews').innerHTML='';
   closeAdd();renderAll();toast('Issue saved','success');
 }
+function renderUpdateLog(logs){
+  const box=document.getElementById('e_update_log');
+  const cnt=document.getElementById('e_log_count');
+  if(!logs||!logs.length){
+    box.innerHTML='<div style="font-size:12px;color:var(--muted2);font-style:italic;padding:8px 0;">No updates recorded yet.</div>';
+    if(cnt)cnt.textContent='';
+    return;
+  }
+  if(cnt)cnt.textContent=`${logs.length} update${logs.length>1?'s':''}`;
+  box.innerHTML=[...logs].reverse().map((l,idx)=>{
+    const isLatest=idx===0;
+    return`<div style="background:${isLatest?'var(--accent-light)':'var(--bg)'};border:1px solid ${isLatest?'rgba(107,138,255,.25)':'var(--border)'};border-radius:8px;padding:10px 12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <span style="font-size:11px;font-weight:700;color:${isLatest?'var(--accent)':'var(--muted)'};font-family:var(--mono);">${l.date}</span>
+        ${isLatest?'<span style="font-size:10px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:10px;font-weight:600;">Latest</span>':''}
+      </div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;">${esc(l.note)}</div>
+      ${l.statusChange?`<div style="margin-top:4px;font-size:11px;color:var(--muted);">Status: <strong>${esc(l.statusChange)}</strong></div>`:''}
+    </div>`;
+  }).join('');
+}
+
 function openEditModal(id){
   const i=issues.find(x=>x.id===id);if(!i)return;
   ['id','client','title','reporter','desc','status','date','remark'].forEach(f=>{const el=document.getElementById('e_'+f);if(el)el.value=i[f]||'';});
@@ -959,6 +1010,7 @@ function openEditModal(id){
   const imgs=i.images||[];
   document.getElementById('e_imgs').value=JSON.stringify(imgs);
   renderImgPreviews(imgs,'e_previews','e_imgs');
+  renderUpdateLog(i.updateLog||[]);
   document.getElementById('editOverlay').classList.add('open');
 }
 function closeEdit(){document.getElementById('editOverlay').classList.remove('open');}
@@ -967,7 +1019,35 @@ async function updateIssue(){
   const resolved=document.getElementById('e_resolved_date').value;
   if(!validateResolvedDate(resolved,'e_resolved_err'))return;
   const images=JSON.parse(document.getElementById('e_imgs').value||'[]');
-  const updated=await apiPut(id,{client:document.getElementById('e_client').value.trim(),title:document.getElementById('e_title').value.trim(),reporter:document.getElementById('e_reporter').value.trim(),desc:document.getElementById('e_desc').value.trim(),date:document.getElementById('e_date').value,resolved_date:resolved||null,status:document.getElementById('e_status').value,remark:document.getElementById('e_remark').value.trim(),images});
+  const newStatus=document.getElementById('e_status').value;
+  const newRemark=document.getElementById('e_remark').value.trim();
+  const oldIssue=issues.find(i=>i.id===id);
+  const oldStatus=oldIssue?oldIssue.status:'';
+
+  // Build update log entry
+  const existingLog=oldIssue&&oldIssue.updateLog?oldIssue.updateLog:[];
+  const session=getSession();
+  const updatedBy=session?session.name||session.username:'Unknown';
+  const logEntry={
+    date:new Date().toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    note:newRemark||'Issue updated',
+    statusChange:oldStatus!==newStatus?`${oldStatus} → ${newStatus}`:null,
+    updatedBy
+  };
+  const newLog=[...existingLog,logEntry];
+
+  const updated=await apiPut(id,{
+    client:document.getElementById('e_client').value.trim(),
+    title:document.getElementById('e_title').value.trim(),
+    reporter:document.getElementById('e_reporter').value.trim(),
+    desc:document.getElementById('e_desc').value.trim(),
+    date:document.getElementById('e_date').value,
+    resolved_date:resolved||null,
+    status:newStatus,
+    remark:newRemark,
+    images,
+    updateLog:newLog
+  });
   const idx=issues.findIndex(i=>i.id===id);if(idx!==-1)issues[idx]=updated;
   closeEdit();renderAll();toast('Issue updated','success');
 }

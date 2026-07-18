@@ -258,7 +258,7 @@ tr.issue-row:hover td{background:var(--accent-light);}
 
 /* ── AUTOCOMPLETE ────────────────────────────────────────── */
 .autocomplete-wrap{position:relative;}
-.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1.5px solid var(--accent);border-top:none;border-radius:0 0 8px 8px;max-height:180px;overflow-y:auto;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.15);}
+.autocomplete-list{position:absolute;top:100%;left:0;right:0;background:var(--card);border:1.5px solid var(--accent);border-top:none;border-radius:0 0 8px 8px;max-height:180px;overflow-y:auto;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.2);}
 .autocomplete-list div{padding:9px 13px;font-size:13.5px;cursor:pointer;color:var(--text);}
 .autocomplete-list div:hover{background:var(--accent-light);color:var(--accent);font-weight:600;}
 
@@ -331,6 +331,7 @@ tr.issue-row:hover td{background:var(--accent-light);}
     <div class="topbar-title" id="topbarTitle">Issues</div>
     <div class="stat-chips" id="statChips"></div>
     <button class="btn-new" onclick="openAddModal()">＋ &nbsp;New Issue</button>
+    <button id="fsBtn" onclick="toggleFullscreen()" title="Fullscreen (F)" style="width:38px;height:38px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">⛶</button>
   </header>
 
   <!-- DASHBOARD PAGE -->
@@ -702,11 +703,22 @@ function acShow(inputId,listId,all){
   const q=inp.value.toLowerCase();
   const matches=q?all.filter(v=>v.toLowerCase().includes(q)):all;
   if(!matches.length){list.style.display='none';return;}
-  list.innerHTML=matches.map(v=>`<div onmousedown="acPick('${inputId}','${listId}',${JSON.stringify(v)})">${v}</div>`).join('');
+  list.innerHTML=matches.map(v=>`<div onclick="acPick('${inputId}','${listId}',this.textContent)">${v}</div>`).join('');
   list.style.display='block';
 }
-function acPick(inputId,listId,val){document.getElementById(inputId).value=val;document.getElementById(listId).style.display='none';}
-document.addEventListener('click',e=>{['ac_client','ac_reporter'].forEach(id=>{const el=document.getElementById(id);if(el&&!el.contains(e.target))el.style.display='none';});});
+function acPick(inputId,listId,val){
+  document.getElementById(inputId).value=val;
+  ['ac_client','ac_reporter'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+}
+document.addEventListener('click',e=>{
+  ['ac_client','ac_reporter'].forEach(id=>{
+    const list=document.getElementById(id);
+    if(list && !list.contains(e.target)){
+      const inp=document.getElementById(id.replace('ac_','f_'));
+      if(e.target!==inp) list.style.display='none';
+    }
+  });
+});
 
 // ── DATE VALIDATION ───────────────────────────────────────
 function todayStr(){return new Date().toISOString().split('T')[0];}
@@ -1137,6 +1149,38 @@ async function deleteUser(id){
 function logout(){localStorage.removeItem('token');localStorage.removeItem('session');window.location.href='login.html';}
 
 fetchIssues();
+
+// ── FULLSCREEN ────────────────────────────────────────────
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+    document.getElementById('fsBtn').textContent='⛶';
+    document.getElementById('fsBtn').title='Exit Fullscreen (Esc or F)';
+  } else {
+    document.exitFullscreen();
+  }
+}
+document.addEventListener('fullscreenchange',()=>{
+  const btn=document.getElementById('fsBtn');
+  if(document.fullscreenElement){btn.textContent='✕';btn.style.color='var(--danger)';}
+  else{btn.textContent='⛶';btn.style.color='';}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='F'&&!e.ctrlKey&&!e.metaKey&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){
+    toggleFullscreen();
+  }
+  if(e.key==='Escape'&&document.fullscreenElement){
+    document.exitFullscreen();
+  }
+});
+
+// ── AUTOCOMPLETE FOCUS TRIGGERS ───────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  const fc=document.getElementById('f_client');
+  const fr=document.getElementById('f_reporter');
+  if(fc) fc.addEventListener('focus',()=>{ if(!fc.value) acShow('f_client','ac_client',getClients()); });
+  if(fr) fr.addEventListener('focus',()=>{ if(!fr.value) acShow('f_reporter','ac_reporter',getReporters()); });
+});
 </script>
 </body>
 </html>

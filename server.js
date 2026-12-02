@@ -47,6 +47,28 @@ function cleanDoc(doc) {
   return rest;
 }
 
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    req.on('data', d => body += d);
+    req.on('end', () => resolve(body));
+    req.on('error', reject);
+  });
+}
+
+// Only allow known backlog fields into the database
+function pickBacklogFields(b) {
+  const out = {};
+  ['title', 'desc', 'owner', 'client', 'priority', 'status', 'loggedDate',
+   'expectedDate', 'closedDate', 'remark', 'createdBy'].forEach(k => {
+    if (b[k] !== undefined) out[k] = typeof b[k] === 'string' ? b[k].trim() : b[k];
+  });
+  if (b.linkedIssue !== undefined) out.linkedIssue = b.linkedIssue === null || b.linkedIssue === '' ? null : Number(b.linkedIssue);
+  if (b.dueRevisions !== undefined) out.dueRevisions = Number(b.dueRevisions) || 0;
+  if (Array.isArray(b.updateLog)) out.updateLog = b.updateLog;
+  return out;
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   const pathname = url.pathname;
@@ -102,6 +124,63 @@ const server = http.createServer(async (req, res) => {
     await db.collection('issues').deleteOne({ id });
     sendJSON(res, 200, { deleted: id });
     return;
+  }
+
+  // ── BACKLOG (person-wise pending work with expected closing date) ──
+
+  if (pathname === '/api/backlogs' && req.method === 'GET') {
+    try {
+      const items = await db.collection('backlogs').find({}).sort({ id: 1 }).toArray();
+      return sendJSON(res, 200, items.map(cleanDoc));
+    } catch (err) {
+      console.error(err);
+      return sendJSON(res, 500, { error: 'Failed to fetch backlog' });
+    }
+  }
+
+  if (pathname === '/api/backlogs' && req.method === 'POST') {
+    try {
+      const data = pickBacklogFields(JSON.parse(await readBody(req)));
+      if (!data.title || !data.owner || !data.expectedDate) {
+        return sendJSON(res, 400, { error: 'Title, Assigned To and Expected Closing Date are required' });
+      }
+      const last = await db.collection('backlogs').find({ id: { $type: 'number' } }).sort({ id: -1 }).limit(1).toArray();
+      data.id = last.length ? last[0].id + 1 : 1;
+      data.createdAt = new Date().toISOString();
+      await db.collection('backlogs').insertOne(data);
+      return sendJSON(res, 201, cleanDoc(data));
+    } catch (err) {
+      console.error(err);
+      return sendJSON(res, 500, { error: 'Failed to create backlog item' });
+    }
+  }
+
+  if (pathname.startsWith('/api/backlogs/') && req.method === 'PUT') {
+    try {
+      const id = parseInt(pathname.split('/').pop());
+      const data = pickBacklogFields(JSON.parse(await readBody(req)));
+      if (!data.title || !data.owner || !data.expectedDate) {
+        return sendJSON(res, 400, { error: 'Title, Assigned To and Expected Closing Date are required' });
+      }
+      await db.collection('backlogs').updateOne({ id }, { $set: data });
+      const updated = await db.collection('backlogs').findOne({ id });
+      if (!updated) return sendJSON(res, 404, { error: 'Backlog item not found' });
+      return sendJSON(res, 200, cleanDoc(updated));
+    } catch (err) {
+      console.error(err);
+      return sendJSON(res, 500, { error: 'Failed to update backlog item' });
+    }
+  }
+
+  if (pathname.startsWith('/api/backlogs/') && req.method === 'DELETE') {
+    try {
+      const id = parseInt(pathname.split('/').pop());
+      await db.collection('backlogs').deleteOne({ id });
+      return sendJSON(res, 200, { deleted: id });
+    } catch (err) {
+      console.error(err);
+      return sendJSON(res, 500, { error: 'Failed to delete backlog item' });
+    }
   }
 
   // ── USERS ────────────────────────────────────────────────

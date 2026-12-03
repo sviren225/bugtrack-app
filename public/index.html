@@ -298,6 +298,51 @@ tr.issue-row:hover td{background:var(--accent-light);}
 .role-impl{background:#ecfdf5;color:#065f46;}
 .role-bh{background:#fff1f2;color:#9f1239;}
 .role-viewer{background:var(--bg);color:var(--muted);}
+
+/* ── BACKLOG ─────────────────────────────────────────────── */
+.bl-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:18px;box-shadow:var(--shadow-sm);}
+.bl-toolbar .filter-select{padding:7px 10px;font-size:12.5px;}
+.bl-search{flex:1;min-width:180px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;}
+.bl-search input{flex:1;border:none;outline:none;background:transparent;font-family:var(--font);font-size:13px;color:var(--text);}
+.bl-check{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text2);cursor:pointer;white-space:nowrap;}
+.bl-toggle{display:flex;border:1.5px solid var(--border);border-radius:8px;overflow:hidden;}
+.bl-toggle button{background:var(--card);border:none;padding:7px 12px;font-family:var(--font);font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;}
+.bl-toggle button.active{background:var(--accent);color:#fff;}
+.bl-person-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+.bl-person{background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden;}
+.bl-person-hdr{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border);}
+.bl-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#4f6ef7,#8b5cf6);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bl-person-name{font-size:15px;font-weight:700;color:var(--text);}
+.bl-person-sub{font-size:11.5px;color:var(--muted);margin-top:1px;}
+.bl-person-prog{margin-left:auto;text-align:right;min-width:90px;}
+.bl-person-prog .pct{font-size:13px;font-weight:800;font-family:var(--mono);color:var(--success);}
+.bl-item{display:flex;align-items:flex-start;gap:10px;padding:12px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;}
+.bl-item:last-child{border-bottom:none;}
+.bl-item:hover{background:var(--accent-light);}
+.bl-item.done .bl-title{text-decoration:line-through;color:var(--muted);}
+.bl-item.done{opacity:.7;}
+.bl-pri{width:9px;height:9px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+.pri-Critical{background:var(--danger);}.pri-High{background:#f97316;}.pri-Medium{background:var(--accent);}.pri-Low{background:var(--muted2);}
+.bl-main{flex:1;min-width:0;}
+.bl-title{font-size:13.5px;font-weight:600;color:var(--text);}
+.bl-meta{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.bl-remark{font-size:11.5px;color:var(--text2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.bl-side{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.bl-due{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;border:1.5px solid;white-space:nowrap;}
+.bl-due-danger{background:var(--danger-bg);color:var(--danger);border-color:var(--danger);}
+.bl-due-warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn);}
+.bl-due-ok{background:var(--success-bg);color:var(--success);border-color:var(--success);}
+.bl-due-muted{background:var(--bg);color:var(--muted);border-color:var(--border2);}
+.bl-st{font-size:11px;font-weight:700;padding:2px 9px;border-radius:6px;white-space:nowrap;}
+.st-Not-Started{background:var(--bg);color:var(--muted);}
+.st-In-Progress{background:var(--accent-light);color:var(--accent);}
+.st-Blocked{background:var(--danger-bg);color:var(--danger);}
+.st-On-Hold{background:var(--warn-bg);color:var(--warn);}
+.st-Completed{background:var(--success-bg);color:var(--success);}
+.bl-done-btn{background:var(--success-bg);color:var(--success);border:1.5px solid var(--success);border-radius:6px;font-size:11px;font-weight:700;padding:2px 9px;cursor:pointer;font-family:var(--font);}
+.bl-done-btn:hover{opacity:.8;}
+.bl-rev{font-size:10.5px;color:var(--warn);font-weight:700;}
+@media(max-width:1100px){.bl-person-grid{grid-template-columns:1fr;}}
 </style>
 </head>
 <body>
@@ -323,6 +368,10 @@ tr.issue-row:hover td{background:var(--accent-light);}
     <button class="nav-btn active" id="nav-issues" onclick="showPage('issues')">
       <span class="nav-label"><span class="nav-icon">🐛</span>All Issues</span>
       <span class="nav-count" id="cnt-total">0</span>
+    </button>
+    <button class="nav-btn" id="nav-backlog" onclick="showPage('backlog')">
+      <span class="nav-label"><span class="nav-icon">📌</span>Backlog</span>
+      <span class="nav-count" id="cnt-backlog">0</span>
     </button>
     <button class="nav-btn" id="nav-reports" onclick="showPage('reports')">
       <span class="nav-label"><span class="nav-icon">📁</span>Reports & Export</span>
@@ -355,7 +404,7 @@ tr.issue-row:hover td{background:var(--accent-light);}
   <header class="topbar">
     <div class="topbar-title" id="topbarTitle">Issues</div>
     <div class="stat-chips" id="statChips"></div>
-    <button class="btn-new" onclick="openAddModal()">＋ &nbsp;New Issue</button>
+    <button class="btn-new" id="btnNewTop" onclick="openAddModal()">＋ &nbsp;New Issue</button>
     <button id="fsBtn" onclick="toggleFullscreen()" title="Fullscreen (F)" style="width:38px;height:38px;background:var(--card);border:1.5px solid var(--border);border-radius:8px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">⛶</button>
   </header>
 
@@ -502,6 +551,55 @@ tr.issue-row:hover td{background:var(--accent-light);}
     </div>
   </div>
 
+  <!-- BACKLOG PAGE -->
+  <div class="page" id="page-backlog">
+    <div class="dash-topbar">
+      <div><h1>Backlog</h1><p>Pending work tracked person-wise with expected closing dates</p></div>
+      <div class="filter-row">
+        <div class="export-group">
+          <button class="btn-export btn-xl" onclick="rpt_backlog('excel')">📊 Excel</button>
+          <button class="btn-export btn-pdf" onclick="rpt_backlog('pdf')">📄 PDF</button>
+        </div>
+        <button class="btn-new" onclick="openBlModal()">＋ &nbsp;New Backlog Item</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total"><div class="kpi-icon">📌</div><div class="kpi-label">Pending</div><div class="kpi-value" id="bk-pending">0</div><div class="kpi-sub">Not yet completed</div><div class="kpi-bar"><div class="kpi-bar-fill" style="width:100%"></div></div></div>
+      <div class="kpi-card kpi-open"><div class="kpi-icon">⏰</div><div class="kpi-label">Overdue</div><div class="kpi-value" id="bk-overdue">0</div><div class="kpi-sub">Past expected date</div><div class="kpi-bar"><div class="kpi-bar-fill" id="bkbar-overdue" style="width:0%"></div></div></div>
+      <div class="kpi-card kpi-obs"><div class="kpi-icon">📅</div><div class="kpi-label">Due in 7 days</div><div class="kpi-value" id="bk-soon">0</div><div class="kpi-sub">Coming up this week</div><div class="kpi-bar"><div class="kpi-bar-fill" id="bkbar-soon" style="width:0%"></div></div></div>
+      <div class="kpi-card kpi-rate"><div class="kpi-icon">⛔</div><div class="kpi-label">Blocked</div><div class="kpi-value" id="bk-blocked">0</div><div class="kpi-sub">Needs help</div><div class="kpi-bar"><div class="kpi-bar-fill" id="bkbar-blocked" style="width:0%"></div></div></div>
+      <div class="kpi-card kpi-closed"><div class="kpi-icon">✅</div><div class="kpi-label">Completed</div><div class="kpi-value" id="bk-done">0</div><div class="kpi-sub" id="bk-ontime">—</div><div class="kpi-bar"><div class="kpi-bar-fill" id="bkbar-done" style="width:0%"></div></div></div>
+    </div>
+
+    <div class="bl-toolbar">
+      <div class="bl-search"><span style="color:var(--muted2)">🔍</span><input type="text" id="blSearch" placeholder="Search item, person, client, remark…" oninput="blF.q=this.value.toLowerCase();renderBacklog()"/></div>
+      <select class="filter-select" id="blFOwner" onchange="blF.owner=this.value;renderBacklog()"></select>
+      <select class="filter-select" id="blFClient" onchange="blF.client=this.value;renderBacklog()"></select>
+      <select class="filter-select" id="blFStatus" onchange="blF.status=this.value;renderBacklog()"></select>
+      <select class="filter-select" id="blFPriority" onchange="blF.priority=this.value;renderBacklog()"></select>
+      <label class="bl-check"><input type="checkbox" id="blFOverdue" onchange="blF.overdue=this.checked;renderBacklog()"/> Overdue only</label>
+      <div class="bl-toggle">
+        <button id="blViewPerson" class="active" onclick="setBlView('person')">👥 Person-wise</button>
+        <button id="blViewList" onclick="setBlView('list')">📋 List</button>
+      </div>
+    </div>
+
+    <div class="chart-card" style="margin-bottom:18px;" id="blChartCard">
+      <div class="chart-hdr"><div><div class="chart-title">Workload by Person</div><div class="chart-sub">Overdue vs on-track vs completed</div></div><span class="chart-badge">Stacked Bar</span></div>
+      <div class="chart-wrap"><canvas id="cBlOwner" style="max-height:240px;"></canvas></div>
+    </div>
+
+    <div id="blPersonView" class="bl-person-grid"></div>
+    <div id="blListView" class="table-card" style="display:none;">
+      <table>
+        <thead><tr><th>ID</th><th>Item</th><th>Assigned To</th><th>Client</th><th>Priority</th><th>Status</th><th>Expected Close</th><th>Latest Remark</th></tr></thead>
+        <tbody id="blListBody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="blEmpty" style="display:none"><div class="empty-icon">📌</div><p>No backlog items match your filters.</p></div>
+  </div>
+
   <!-- REPORTS PAGE -->
   <div class="page" id="page-reports">
     <div class="dash-topbar" style="margin-bottom:28px;">
@@ -514,6 +612,9 @@ tr.issue-row:hover td{background:var(--accent-light);}
       <div class="report-card"><div class="report-icon">🟡</div><div class="report-title">Under Observation</div><div class="report-desc">Issues under observation — resolved but being monitored for recurrence.</div><div class="report-btns"><button class="rbtn rbtn-xl" onclick="rpt_byStatus('Under Observation','excel')">📊 Excel</button><button class="rbtn rbtn-pdf" onclick="rpt_byStatus('Under Observation','pdf')">📄 PDF</button></div></div>
       <div class="report-card"><div class="report-icon">✅</div><div class="report-title">Closed Issues Report</div><div class="report-desc">All resolved and closed issues with resolution remarks and closure dates.</div><div class="report-btns"><button class="rbtn rbtn-xl" onclick="rpt_byStatus('Closed','excel')">📊 Excel</button><button class="rbtn rbtn-pdf" onclick="rpt_byStatus('Closed','pdf')">📄 PDF</button></div></div>
       <div class="report-card"><div class="report-icon">📊</div><div class="report-title">Summary / Analytics</div><div class="report-desc">High-level summary with KPIs, client-wise counts, status breakdown, resolution rates.</div><div class="report-btns"><button class="rbtn rbtn-xl" onclick="rpt_summary('excel')">📊 Excel</button><button class="rbtn rbtn-pdf" onclick="rpt_summary('pdf')">📄 PDF</button></div></div>
+      <div class="report-card"><div class="report-icon">👥</div><div class="report-title">Backlog — Person-Wise</div><div class="report-desc">Pending and completed backlog grouped by person, with expected closing dates, delays and remarks.</div><div class="report-btns"><button class="rbtn rbtn-xl" onclick="rpt_backlog('excel','all')">📊 Excel</button><button class="rbtn rbtn-pdf" onclick="rpt_backlog('pdf','all')">📄 PDF</button></div></div>
+      <div class="report-card"><div class="report-icon">⏰</div><div class="report-title">Overdue Backlog</div><div class="report-desc">Only items past their expected closing date, grouped by person and sorted by days overdue.</div><div class="report-btns"><button class="rbtn rbtn-xl" onclick="rpt_backlog('excel','overdue')">📊 Excel</button><button class="rbtn rbtn-pdf" onclick="rpt_backlog('pdf','overdue')">📄 PDF</button></div></div>
+      <div class="report-card"><div class="report-icon">📌</div><div class="report-title">Backlog — Pending Only</div><div class="report-desc">All items not yet completed with owner, priority, expected date and latest remark.</div><div class="report-btns"><button class="rbtn rbtn-xl" onclick="rpt_backlog('excel','pending')">📊 Excel</button><button class="rbtn rbtn-pdf" onclick="rpt_backlog('pdf','pending')">📄 PDF</button></div></div>
     </div>
     <div class="chart-card" style="margin-bottom:20px;">
       <div class="chart-hdr"><div><div class="chart-title">Export by Specific Client</div><div class="chart-sub">Select a client and download their issues only</div></div></div>
@@ -659,6 +760,41 @@ tr.issue-row:hover td{background:var(--accent-light);}
   </div>
 </div>
 
+<!-- BACKLOG VIEW MODAL -->
+<div class="overlay" id="blViewOverlay" onclick="bgClose(event,'blViewOverlay')">
+  <div class="modal" style="width:680px;"><button class="modal-close" onclick="closeBlView()">✕</button><div id="blViewContent"></div></div>
+</div>
+
+<!-- BACKLOG ADD / EDIT MODAL -->
+<div class="overlay" id="blEditOverlay" onclick="bgClose(event,'blEditOverlay')">
+  <div class="modal" style="width:700px;">
+    <button class="modal-close" onclick="closeBlModal()">✕</button>
+    <div class="modal-header"><h2 id="blModalTitle">New Backlog Item</h2><p style="font-size:12px;color:var(--muted);margin-top:4px;">Every change is recorded in the update log</p></div>
+    <input type="hidden" id="bl_id"/>
+    <div class="form-grid">
+      <div class="full"><label class="f-label">Backlog Item *</label><input class="f-input" id="bl_title" placeholder="What is pending?"/></div>
+      <div class="full"><label class="f-label">Details</label><textarea class="f-textarea" id="bl_desc" placeholder="Scope, dependencies, what needs to be done…"></textarea></div>
+      <div><label class="f-label">Assigned To *</label><input class="f-input" id="bl_owner" list="blOwnerList" placeholder="Person responsible" autocomplete="off"/><datalist id="blOwnerList"></datalist></div>
+      <div><label class="f-label">Client / Project</label><input class="f-input" id="bl_client" list="blClientList" placeholder="e.g. KML Seating" autocomplete="off"/><datalist id="blClientList"></datalist></div>
+      <div><label class="f-label">Priority</label><select class="f-select" id="bl_priority"></select></div>
+      <div><label class="f-label">Status</label><select class="f-select" id="bl_status"></select></div>
+      <div><label class="f-label">Logged Date</label><input class="f-input" type="date" id="bl_logged"/></div>
+      <div><label class="f-label">Expected Closing Date *</label><input class="f-input" type="date" id="bl_expected"/></div>
+      <div id="bl_closed_wrap"><label class="f-label">Actual Closed Date</label><input class="f-input" type="date" id="bl_closed"/><div id="bl_closed_err" style="color:var(--danger);font-size:11px;margin-top:4px;display:none;">⚠ Closed date cannot be in the future</div></div>
+      <div><label class="f-label">Linked Issue # (optional)</label><input class="f-input" type="number" min="1" id="bl_issue" placeholder="e.g. 12"/></div>
+      <div class="full"><label class="f-label">Remarks / Notes <span id="bl_remark_req" style="color:var(--warn);font-weight:500;display:none;">— required when the expected date changes</span></label><textarea class="f-textarea" id="bl_remark" placeholder="Progress update, reason for delay, next step…"></textarea></div>
+    </div>
+    <div id="bl_log_section" style="margin-top:22px;border-top:1px solid var(--border);padding-top:16px;display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);">📋 Update Log</span>
+        <span id="bl_log_count" style="font-size:11px;color:var(--muted2);font-family:var(--mono);"></span>
+      </div>
+      <div id="bl_log" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;"></div>
+    </div>
+    <div class="modal-actions"><button class="btn-ghost" onclick="closeBlModal()">Cancel</button><button class="btn-primary" onclick="saveBacklog()">Save</button></div>
+  </div>
+</div>
+
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><img id="lightboxImg"/></div>
 
@@ -678,6 +814,7 @@ function toggleTheme(){
   document.getElementById('themeToggle').textContent=next==='dark'?'☀️':'🌙';
   // re-render charts with new colors
   if(currentPage==='dashboard') setTimeout(()=>renderDashboard(),50);
+  if(currentPage==='backlog') setTimeout(()=>renderBacklog(),50);
 }
 function initTheme(){
   const t=localStorage.getItem('theme')||'light';
@@ -795,12 +932,15 @@ function showPage(p){
   currentPage=p;
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   const page=document.getElementById('page-'+p);if(page)page.classList.add('active');
-  ['dashboard','issues','reports','users'].forEach(x=>document.getElementById('nav-'+x)?.classList.toggle('active',x===p));
-  const titles={dashboard:'Dashboard',issues:'Issues',reports:'Reports & Export',users:'User Management'};
+  ['dashboard','issues','backlog','reports','users'].forEach(x=>document.getElementById('nav-'+x)?.classList.toggle('active',x===p));
+  const titles={dashboard:'Dashboard',issues:'Issues',backlog:'Backlog',reports:'Reports & Export',users:'User Management'};
   document.getElementById('topbarTitle').textContent=titles[p];
   if(p==='dashboard')renderDashboard();
   if(p==='reports')renderReportsPage();
   if(p==='users')loadUsers();
+  if(p==='backlog')openBacklogPage();
+  const nb=document.getElementById('btnNewTop');
+  if(nb){nb.style.display=p==='backlog'?'none':'';}
 }
 
 function renderAll(){renderSidebar();renderTopbar();renderTable();if(currentPage==='dashboard')renderDashboard();}
@@ -990,7 +1130,7 @@ function viewIssue(id){
       ${l.statusChange?`<div style="margin-top:3px;font-size:11px;color:var(--muted);">Status changed: <strong>${esc(l.statusChange)}</strong></div>`:''}
     </div>`).join(''):'<div style="font-size:12px;color:var(--muted2);font-style:italic;padding:4px 0;">No updates recorded yet.</div>';
 
-  document.getElementById('viewContent').innerHTML=`<div class="modal-header"><h2>${esc(i.title)}</h2><div class="modal-meta">${badge(i.status)}<span class="client-pill">${esc(i.client)}</span><span style="color:var(--muted);font-size:12px;font-family:var(--mono)">#${i.id}</span></div></div><div class="field-block"><div class="section-label">Description</div><div class="section-value">${esc(i.desc||'No description.')}</div></div><div class="info-grid"><div><div class="section-label">Reported By</div><div class="section-value" style="font-weight:600">${esc(i.reporter)}</div></div><div><div class="section-label">Reported Date</div><div class="section-value">${fmtDate(i.date)}</div></div><div><div class="section-label">Resolved / Closed Date</div><div class="section-value">${i.resolved_date?fmtDate(i.resolved_date):'<span style="color:var(--muted2)">Not resolved yet</span>'}</div></div></div><div class="field-block"><div class="section-label">Remarks &amp; Resolution Notes</div><div class="remark-box">${esc(i.remark||'No remarks added yet.')}</div></div>${imgs}<div class="field-block"><div class="section-label" style="margin-bottom:10px;">📋 Update Log ${i.updateLog&&i.updateLog.length?`<span style="font-size:10px;font-weight:600;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:6px;">${i.updateLog.length}</span>`:''}</div><div style="max-height:200px;overflow-y:auto;">${logHtml}</div></div><div class="modal-actions"><button class="btn-del" onclick="deleteIssue(${i.id})">🗑 Delete</button><button class="btn-ghost" onclick="openEditModal(${i.id});closeView()">✏ Edit</button></div>`;
+  document.getElementById('viewContent').innerHTML=`<div class="modal-header"><h2>${esc(i.title)}</h2><div class="modal-meta">${badge(i.status)}<span class="client-pill">${esc(i.client)}</span><span style="color:var(--muted);font-size:12px;font-family:var(--mono)">#${i.id}</span></div></div><div class="field-block"><div class="section-label">Description</div><div class="section-value">${esc(i.desc||'No description.')}</div></div><div class="info-grid"><div><div class="section-label">Reported By</div><div class="section-value" style="font-weight:600">${esc(i.reporter)}</div></div><div><div class="section-label">Reported Date</div><div class="section-value">${fmtDate(i.date)}</div></div><div><div class="section-label">Resolved / Closed Date</div><div class="section-value">${i.resolved_date?fmtDate(i.resolved_date):'<span style="color:var(--muted2)">Not resolved yet</span>'}</div></div></div><div class="field-block"><div class="section-label">Remarks &amp; Resolution Notes</div><div class="remark-box">${esc(i.remark||'No remarks added yet.')}</div></div>${imgs}<div class="field-block"><div class="section-label" style="margin-bottom:10px;">📋 Update Log ${i.updateLog&&i.updateLog.length?`<span style="font-size:10px;font-weight:600;background:var(--accent-light);color:var(--accent);padding:2px 8px;border-radius:10px;margin-left:6px;">${i.updateLog.length}</span>`:''}</div><div style="max-height:200px;overflow-y:auto;">${logHtml}</div></div><div class="modal-actions"><button class="btn-del" onclick="deleteIssue(${i.id})">🗑 Delete</button><button class="btn-ghost" onclick="blFromIssue(${i.id})">📌 Add to Backlog</button><button class="btn-ghost" onclick="openEditModal(${i.id});closeView()">✏ Edit</button></div>`;
   document.getElementById('viewOverlay').classList.add('open');
 }
 function closeView(){document.getElementById('viewOverlay').classList.remove('open');}
@@ -1207,5 +1347,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(fr) fr.addEventListener('focus',()=>{ if(!fr.value) acShow('f_reporter','ac_reporter',getReporters()); });
 });
 </script>
+<script src="/backlog.js"></script>
 </body>
 </html>
